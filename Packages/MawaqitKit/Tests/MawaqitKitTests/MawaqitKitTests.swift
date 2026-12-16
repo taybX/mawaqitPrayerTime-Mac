@@ -114,6 +114,11 @@ struct MosqueLinkTests {
         #expect(try MawaqitClient.mosquePageURL(from: input).absoluteString == "https://mawaqit.net/en/test-mosque")
     }
 
+    @Test func downloadsFromMobilePage() throws {
+        let page = try MawaqitClient.mosquePageURL(from: "test-mosque")
+        #expect(MawaqitClient.dataURL(for: page).absoluteString == "https://mawaqit.net/en/m/test-mosque")
+    }
+
     @Test(arguments: [
         "",
         "https://example.com/en/test-mosque",
