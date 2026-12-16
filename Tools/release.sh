@@ -54,7 +54,8 @@ Tools/check-live.sh >/dev/null || fail "Mawaqit's live pages can't be read. Run 
 ok "Mawaqit's live pages are readable"
 
 # 5. Build and check the app
-APP=$(Tools/build.sh Release | tail -n 1)
+BUILD_OUTPUT=$(Tools/build.sh Release) || fail "The Release build failed. Run Tools/build.sh to see why."
+APP=$(printf '%s\n' "$BUILD_OUTPUT" | tail -n 1)
 BUILT=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)
 [ "$BUILT" = "$VERSION" ] || fail "The built app says version $BUILT, expected $VERSION."
 ARCHS=$(lipo -archs "$APP/Contents/MacOS/MawaqitPrayerTime")
