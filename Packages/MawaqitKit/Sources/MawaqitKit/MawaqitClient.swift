@@ -63,7 +63,7 @@ public struct MawaqitClient: Sendable {
 
     /// Downloads the mosque page and reads the timetable out of it.
     public func fetchMosque(from pageURL: URL) async throws -> MosqueData {
-        var request = URLRequest(url: pageURL, timeoutInterval: 30)
+        var request = URLRequest(url: Self.dataURL(for: pageURL), timeoutInterval: 30)
         request.setValue("text/html", forHTTPHeaderField: "Accept")
 
         let (data, response) = try await session.data(for: request)
@@ -74,6 +74,12 @@ public struct MawaqitClient: Sendable {
             }
         }
         return try MosquePageParser.parse(html: String(decoding: data, as: UTF8.self))
+    }
+
+    /// Since December 2026 the main page (/en/<slug>) hides the timetable in an
+    /// encoded payload; the mobile page (/en/m/<slug>) still embeds plain `confData`.
+    static func dataURL(for pageURL: URL) -> URL {
+        website.appending(path: "en").appending(path: "m").appending(path: pageURL.lastPathComponent)
     }
 
     private static func isPlausibleSlug(_ slug: String) -> Bool {
