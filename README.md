@@ -48,7 +48,8 @@ To start it automatically, click the crescent, then the gear, and turn on **Open
 > Quit another menu bar app and it appears.
 
 **Updating:** the app checks for a new version once a day. When there is one, its panel shows
-**Version … is available · Download**, which opens the release page. Quit the app (crescent ›
+**Version … is available · Download**, which opens the release page. To check right away, open
+the settings (gear) and click **Check for updates**. Quit the app (crescent ›
 **Quit**), replace it in Applications with the new version and open it again. Your mosque and
 settings are kept. (Version 1.0 has no update check, so update it by hand once.)
 

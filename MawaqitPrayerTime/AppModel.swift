@@ -98,6 +98,9 @@ final class AppModel {
     private(set) var notificationsBlocked = false
     /// A newer release on GitHub, found by the daily update check.
     private(set) var availableUpdate: AppUpdate?
+    private(set) var isCheckingForUpdate = false
+    /// What the last "Check for updates" click found, shown under the button.
+    private(set) var updateCheckResult: String?
     /// Ticks every second; views that read it update with the clock.
     private(set) var now = Date()
 
@@ -290,16 +293,42 @@ final class AppModel {
 
     // MARK: Updates
 
+    var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
+    /// The daily check. Silent on purpose: the footer's error line is for prayer times.
     private func checkForUpdate() {
+        guard !isCheckingForUpdate else { return }
         lastUpdateCheck = now
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         Task {
-            do {
-                availableUpdate = try await updateChecker.check(currentVersion: version)
-            } catch {
-                // Silent on purpose: the footer's error line is for prayer times. Try again in 15 minutes.
+            if await !runUpdateCheck() {  // try again in 15 minutes instead of tomorrow
                 lastUpdateCheck = Date().addingTimeInterval(Self.retryInterval - Self.updateCheckInterval)
             }
+        }
+    }
+
+    /// The "Check for updates" button in Settings: the same check, but it says how it went.
+    func checkForUpdateNow() async {
+        guard !isCheckingForUpdate else { return }
+        updateCheckResult = nil
+        lastUpdateCheck = now
+        if await runUpdateCheck() {
+            updateCheckResult = availableUpdate == nil ? "You have the latest version." : nil
+        } else {
+            updateCheckResult = "Couldn't reach GitHub. Check your connection and try again."
+        }
+    }
+
+    /// False if GitHub couldn't be asked; a known update is kept in that case.
+    private func runUpdateCheck() async -> Bool {
+        isCheckingForUpdate = true
+        defer { isCheckingForUpdate = false }
+        do {
+            availableUpdate = try await updateChecker.check(currentVersion: appVersion)
+            return true
+        } catch {
+            return false
         }
     }
 
