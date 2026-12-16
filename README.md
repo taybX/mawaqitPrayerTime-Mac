@@ -47,8 +47,10 @@ To start it automatically, click the crescent, then the gear, and turn on **Open
 > Don't see the crescent? Your menu bar may be full, which hides icons behind the notch on MacBooks.
 > Quit another menu bar app and it appears.
 
-**Updating:** quit the app (crescent › **Quit**), replace it in Applications with the new version
-and open it again. Your mosque and settings are kept.
+**Updating:** the app checks for a new version once a day. When there is one, its panel shows
+**Version … is available · Download**, which opens the release page. Quit the app (crescent ›
+**Quit**), replace it in Applications with the new version and open it again. Your mosque and
+settings are kept. (Version 1.0 has no update check, so update it by hand once.)
 
 **Uninstalling:** quit the app and delete it from Applications. To remove its settings and saved
 timetable too, delete the folder `~/Library/Containers/com.mkotesh.MawaqitPrayerTime`.
@@ -80,16 +82,18 @@ menu bar style, clock format, notifications and Open at login.
   - **mawaqit.net**, to download your mosque's public page (when you choose it, then every 12 hours);
   - **Apple Maps**, only when you use *Find mosques near me*. Your location is sent to Apple to search
     around you. It is used for that search only and not stored;
-  - **the websites of nearby mosques**, during that search, to look for their Mawaqit link.
+  - **the websites of nearby mosques**, during that search, to look for their Mawaqit link;
+  - **github.com**, at launch and once a day, to check whether a newer version of the app is out.
 - Clicking **Search ↗** opens a Google search in your browser.
 
 ## How it works
 
 Mawaqit's API is private, so the app doesn't use it. Every public mosque page on mawaqit.net already
 contains the mosque's full timetable (a yearly calendar, iqama times, Jumu'a times, time zone and
-Hijri adjustment) for the page's own JavaScript. The app downloads that page, reads that data and
-saves it in its sandbox. If Mawaqit changes its page format, `MosquePageParser.swift` is the one
-place to fix.
+Hijri adjustment) for the page's own JavaScript. The main page (`/en/<slug>`) now encodes that data,
+so the app downloads the mobile page (`/en/m/<slug>`), which still has it in plain form, reads it
+and saves it in its sandbox. If Mawaqit changes its page format, `MosquePageParser.swift` and
+`MawaqitClient.dataURL(for:)` are the places to fix.
 
 **Nearby mosques** come from Apple Maps. For each one, `MawaqitPageFinder` looks for its Mawaqit
 page: a Mawaqit link listed as the mosque's website, Mawaqit links or widgets on its own website,
@@ -114,6 +118,10 @@ You need **Xcode 26 or later**.
 - The scripts build into `~/Library`, never into the project folder, so a project kept in
   iCloud Drive doesn't upload build files.
 - The app icon is drawn in code: edit `Tools/make-app-icon.swift` and run the command at its top.
+- **Releasing a fix:** raise `MARKETING_VERSION` (for example to 1.2), build with `Tools/build.sh`,
+  zip the app as `MawaqitPrayerTime-<version>.zip` and publish a GitHub release tagged
+  `v<version>`. Installed copies compare that tag with their own version and offer the download
+  within a day. Drafts and pre-releases are ignored.
 
 ### Project layout
 

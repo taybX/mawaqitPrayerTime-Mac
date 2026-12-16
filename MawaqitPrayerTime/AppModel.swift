@@ -96,6 +96,8 @@ final class AppModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var notificationsBlocked = false
+    /// A newer release on GitHub, found by the daily update check.
+    private(set) var availableUpdate: AppUpdate?
     /// Ticks every second; views that read it update with the clock.
     private(set) var now = Date()
 
@@ -107,10 +109,12 @@ final class AppModel {
     private let client = MawaqitClient()
     private let store = MosqueStore()
     private let notifier = PrayerNotifier()
+    private let updateChecker = UpdateChecker()
 
     @ObservationIgnored private var loadedAddress: String?
     @ObservationIgnored private var lastRefreshAttempt: Date?
     @ObservationIgnored private var notifiedDay: Date?
+    @ObservationIgnored private var lastUpdateCheck: Date?
     @ObservationIgnored private var clockTask: Task<Void, Never>?
     @ObservationIgnored private var notificationTask: Task<Void, Never>?
     @ObservationIgnored private let timeFormatter = DateFormatter()
@@ -119,6 +123,8 @@ final class AppModel {
     private static let refreshInterval: TimeInterval = 12 * 3600
     /// How long to wait before retrying a failed automatic refresh.
     private static let retryInterval: TimeInterval = 15 * 60
+    /// Checked at launch and then once a day, so a bug fix reaches everyone within a day.
+    private static let updateCheckInterval: TimeInterval = 24 * 3600
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -272,10 +278,28 @@ final class AppModel {
         if needsRefresh {
             Task { await refresh() }
         }
+        if lastUpdateCheck.map({ now.timeIntervalSince($0) > Self.updateCheckInterval }) ?? true {
+            checkForUpdate()
+        }
         // Notifications cover two days ahead, so top them up once a day (and after a new download).
         if let schedule, notifiedDay != schedule.startOfDay(for: now) {
             notifiedDay = schedule.startOfDay(for: now)
             scheduleNotifications()
+        }
+    }
+
+    // MARK: Updates
+
+    private func checkForUpdate() {
+        lastUpdateCheck = now
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        Task {
+            do {
+                availableUpdate = try await updateChecker.check(currentVersion: version)
+            } catch {
+                // Silent on purpose: the footer's error line is for prayer times. Try again in 15 minutes.
+                lastUpdateCheck = Date().addingTimeInterval(Self.retryInterval - Self.updateCheckInterval)
+            }
         }
     }
 

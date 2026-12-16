@@ -23,8 +23,25 @@ struct TimetableView: View {
                     .padding(14)
             }
             Divider()
+            if let update = model.availableUpdate {
+                updateBanner(update)
+                Divider()
+            }
             footer
         }
+    }
+
+    private func updateBanner(_ update: AppUpdate) -> some View {
+        HStack(spacing: 10) {
+            Label("Version \(update.version) is available", systemImage: "arrow.down.circle.fill")
+                .foregroundStyle(.tint)
+            Spacer(minLength: 0)
+            Link("Download", destination: update.pageURL)
+                .help("Opens the release page with the new version")
+        }
+        .font(.caption)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
     }
 
     private var header: some View {
