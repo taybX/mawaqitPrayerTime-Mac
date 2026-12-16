@@ -300,6 +300,7 @@ final class AppModel {
     /// The daily check. Silent on purpose: the footer's error line is for prayer times.
     private func checkForUpdate() {
         guard !isCheckingForUpdate else { return }
+        isCheckingForUpdate = true  // set before the Task starts, so a button click can't start a second check
         lastUpdateCheck = now
         Task {
             if await !runUpdateCheck() {  // try again in 15 minutes instead of tomorrow
@@ -311,6 +312,7 @@ final class AppModel {
     /// The "Check for updates" button in Settings: the same check, but it says how it went.
     func checkForUpdateNow() async {
         guard !isCheckingForUpdate else { return }
+        isCheckingForUpdate = true
         updateCheckResult = nil
         lastUpdateCheck = now
         if await runUpdateCheck() {
@@ -321,8 +323,8 @@ final class AppModel {
     }
 
     /// False if GitHub couldn't be asked; a known update is kept in that case.
+    /// Callers set `isCheckingForUpdate` before calling, so only one check runs at a time.
     private func runUpdateCheck() async -> Bool {
-        isCheckingForUpdate = true
         defer { isCheckingForUpdate = false }
         do {
             availableUpdate = try await updateChecker.check(currentVersion: appVersion)
