@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work, or the times look wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! First check you have the latest version: click the crescent, then the gear, then **Check for updates**.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings (the gear) › Updates › Version
+      placeholder: "1.1"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu › About This Mac
+      placeholder: "macOS 15.2"
+    validations:
+      required: true
+  - type: input
+    id: mosque
+    attributes:
+      label: Mosque link
+      description: Your mosque's Mawaqit page, if the problem is about its times.
+      placeholder: https://mawaqit.net/en/your-mosque
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include any message the app showed. A screenshot of the panel helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?

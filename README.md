@@ -25,11 +25,13 @@
   yours with one click. Or paste any Mawaqit mosque link.
 - **Notifications** at the prayers you choose, plus an optional reminder 5–30 minutes before.
 - **Works offline:** one download holds your mosque's whole year and refreshes every 12 hours.
+- **Update notice:** checks once a day for a new version (or when you click **Check for updates**
+  in Settings) and links to the download, so fixes reach you quickly.
 - Open at login, 12- or 24-hour clock, light and dark mode. No Dock icon, no window to manage.
 
 ## Install
 
-1. Download **MawaqitPrayerTime-1.0.zip** from the
+1. Download the zip (**MawaqitPrayerTime-&lt;version&gt;.zip**) from the
    [latest release](https://github.com/taybX/mawaqitPrayerTime-Mac/releases/latest).
 2. Double-click the zip to unpack it, then drag **MawaqitPrayerTime.app** into your **Applications** folder.
 3. Open the app. The first time, macOS blocks it, because it isn't notarized by Apple
@@ -143,22 +145,30 @@ Packages/MawaqitKit/          All the logic, as a plain Swift package with unit 
   MosqueData.swift            The timetable data
   PrayerSchedule.swift        Today's times, next prayer, iqama, Jumu'a, Hijri date
   MawaqitPageFinder.swift     Finds the Mawaqit page of a mosque found on Apple Maps
-Tools/                        Build, install and test scripts, and the icon generator
+  UpdateChecker.swift         Asks GitHub whether a newer release is out
+Tools/                        Build, install, test, release and live-check scripts, and the icon generator
 ```
 
 The tests cover page parsing, link handling, iqama delays and fixed times, Isha after midnight,
-Fridays, the Hijri adjustment and nearby matching, all with made-up data.
+Fridays, the Hijri adjustment, nearby matching and version comparison for updates, all with
+made-up data.
 
 ## Limitations
 
-- Unofficial: it depends on the format of Mawaqit's public pages, which could change.
+- Unofficial: it depends on the format of Mawaqit's public pages, which can change (it did in
+  December 2026). `Tools/check-live.sh` watches for this so a fix can follow quickly, and your saved
+  timetable keeps working in the meantime.
 - Nearby search finds every mosque on Apple Maps but can only match some of them to Mawaqit.
 - Times are shown in the mosque's time zone, as Mawaqit publishes them.
-- Not notarized, so macOS asks you to allow it once (see [Install](#install)).
+- Updates aren't installed automatically: the app tells you and links to the download.
+- Not notarized, so macOS asks you to allow each downloaded version the first time you open it
+  (see [Install](#install)).
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Please run `Tools/test.sh` before sending a change.
+Bug reports and pull requests are welcome. To report a problem,
+[open an issue](https://github.com/taybX/mawaqitPrayerTime-Mac/issues/new/choose) and include the app's
+version (Settings › Updates). Please run `Tools/test.sh` before sending a change.
 
 ## License
 
