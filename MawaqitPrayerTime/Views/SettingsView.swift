@@ -76,6 +76,28 @@ struct SettingsView: View {
                 Section {
                     Toggle("Open at login", isOn: $model.launchAtLogin)
                 }
+
+                Section("Updates") {
+                    LabeledContent("Version", value: model.appVersion)
+                    if let update = model.availableUpdate {
+                        Link("Download version \(update.version)", destination: update.pageURL)
+                    } else {
+                        HStack {
+                            Button("Check for updates") {
+                                Task { await model.checkForUpdateNow() }
+                            }
+                            .disabled(model.isCheckingForUpdate)
+                            Spacer()
+                            if model.isCheckingForUpdate {
+                                ProgressView().controlSize(.small)
+                            } else if let result = model.updateCheckResult {
+                                Text(result)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
             }
             .formStyle(.grouped)
         }
