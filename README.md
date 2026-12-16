@@ -118,10 +118,14 @@ You need **Xcode 26 or later**.
 - The scripts build into `~/Library`, never into the project folder, so a project kept in
   iCloud Drive doesn't upload build files.
 - The app icon is drawn in code: edit `Tools/make-app-icon.swift` and run the command at its top.
-- **Releasing a fix:** raise `MARKETING_VERSION` (for example to 1.2), build with `Tools/build.sh`,
-  zip the app as `MawaqitPrayerTime-<version>.zip` and publish a GitHub release tagged
-  `v<version>`. Installed copies compare that tag with their own version and offer the download
-  within a day. Drafts and pre-releases are ignored.
+- **Releasing a fix:** raise `MARKETING_VERSION` (for example to 1.2), merge to `main`, then run
+  `Tools/release.sh`. It refuses to continue unless the version is new, the tests pass, Mawaqit's live
+  pages are readable, the app is built for Apple Silicon and Intel, and the zipped app's signature
+  checks out. Then it creates a **draft** GitHub release tagged `v<version>`. Publish the draft, and
+  installed copies offer the download within a day. `Tools/release.sh --dry-run` runs every check
+  without creating anything.
+- **Watching Mawaqit:** `Tools/check-live.sh` checks that live mosque pages still hold a readable
+  timetable. Run it daily so a change on Mawaqit's side shows up before users report it.
 
 ### Project layout
 

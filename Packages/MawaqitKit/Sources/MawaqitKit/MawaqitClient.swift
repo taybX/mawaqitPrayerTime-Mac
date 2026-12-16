@@ -4,6 +4,7 @@ public enum MawaqitError: LocalizedError, Equatable, Sendable {
     case invalidMosqueAddress
     case mosqueNotFound
     case httpStatus(Int)
+    case pageFormatChanged
     case noPrayerData
     case unreadableData(String)
 
@@ -15,8 +16,10 @@ public enum MawaqitError: LocalizedError, Equatable, Sendable {
             "Mawaqit has no mosque at that address. Check the link and try again."
         case .httpStatus(let code):
             "Mawaqit answered with an error (HTTP \(code)). Try again later."
+        case .pageFormatChanged:
+            "Mawaqit changed its website, so new times can't be read right now. An app update will fix this."
         case .noPrayerData:
-            "The page loaded, but it had no prayer times in it."
+            "This mosque hasn't published a full year of prayer times on Mawaqit."
         case .unreadableData(let detail):
             "The prayer times on that page couldn't be read (\(detail))."
         }

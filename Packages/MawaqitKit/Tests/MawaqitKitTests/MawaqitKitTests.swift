@@ -81,8 +81,14 @@ struct PageParsingTests {
     }
 
     @Test func pageWithoutConfDataThrows() {
-        #expect(throws: MawaqitError.noPrayerData) {
+        #expect(throws: MawaqitError.pageFormatChanged) {
             try MosquePageParser.parse(html: "<html><body>Not a mosque</body></html>")
+        }
+    }
+
+    @Test func calendarWithoutTwelveMonthsThrows() {
+        #expect(throws: MawaqitError.noPrayerData) {
+            try MosquePageParser.parse(html: page(#"{"name": "Half Year", "calendar": [{}]}"#))
         }
     }
 

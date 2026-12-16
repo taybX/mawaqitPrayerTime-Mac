@@ -3,7 +3,7 @@ import Foundation
 /// Extracts the `confData = {...}` object that every Mawaqit mosque page embeds.
 public enum MosquePageParser {
     public static func parse(html: String) throws -> MosqueData {
-        guard let json = extractConfData(from: html) else { throw MawaqitError.noPrayerData }
+        guard let json = extractConfData(from: html) else { throw MawaqitError.pageFormatChanged }
         let mosque: MosqueData
         do {
             mosque = try JSONDecoder().decode(MosqueData.self, from: Data(json.utf8))
