@@ -123,6 +123,9 @@ final class NearbyMosqueSearch {
             request.naturalLanguageQuery = query
             request.region = MKCoordinateRegion(center: center, latitudinalMeters: radius * 2, longitudinalMeters: radius * 2)
             request.resultTypes = .pointOfInterest
+            // By default the region is only a hint: Apple can return mosques far away, which the radius filter then drops.
+            // shortcut: macOS 14 has no regionPriority, so it can still come back empty there.
+            if #available(macOS 15, *) { request.regionPriority = .required }
 
             let items: [MKMapItem]
             do {
